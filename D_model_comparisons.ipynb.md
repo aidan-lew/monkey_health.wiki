@@ -6,18 +6,12 @@
 1. ElasticNet
    - 1.a. Pipeline formation
    - 1.b. Predictions with and without features where NaN values had to be converted
-   - 1.c. Predicting single monkey biomarkers with multi monkey data
-   - 1.d. Predicting dose
-   - 1.e. Predicting lymphocytes with the top 5 most important and mutually exclusive features
-   - 1.f. Predicting lymphocytes with the radiation-related data
+   - 1.c. ElasticNet predictions
 
 2. XGBoost
    - 1.a. Pipeline formation
-   - 1.b. Predictions with and without features where NaN values had to be converted
-   - 1.c. Predicting single monkey biomarkers with multi monkey data
-   - 1.d. Predicting dose
-   - 1.e. Predicting lymphocytes with the top 5 most important and mutually exclusive features
-   - 1.f. Predicting lymphocytes with the radiation-related data
-   - 1.g. Predicting health outcomes
+   - 1.b. XGBoost regression (biomarker predictions)
+   - 1.c. XGBoost classification (health outcome predictions)
 
 ## Findings
+Compare & contrast
