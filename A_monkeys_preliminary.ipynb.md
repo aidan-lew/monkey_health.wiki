@@ -1,4 +1,4 @@
-# Preliminary monkey dataset analysis
+# Preliminary Monkey Dataset Analysis
 ## Purpose
 
 
