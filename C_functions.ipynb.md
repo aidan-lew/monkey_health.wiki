@@ -31,17 +31,7 @@
 
 
 ## Findings
-Using the pipelined CatBoost functions, I 
-- Single monkey predictions
-
-- Multi monkey predictions
-
-- Predictions using the top 5 most important and mutually exclusive features
-
-- Predictions using only radiation-related data
-
-- Health outcome predictions
-
-- Predicting Dose
-
-- Prediction dose
+Using the pipelined CatBoost functions, 
+regression v classification
+pipeline good
+lymphocyte and dose predictor 2000
