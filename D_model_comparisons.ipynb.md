@@ -5,8 +5,200 @@
 ## Methods 
 1. ElasticNet
 
+`ElasticNet` 
+
+A. Foundational Functions
+```
+def elnet_data_setup (df): 
+    ### Data Setup ###
+    
+    (train_df, test_df)= df, df 
+    
+    #data labeling
+    global X, y, ylabel
+    ylabel = input('Target Feature Column:')  
+    y = df[ylabel]
+    X = df.drop(['ID',ylabel],axis=1)
+    
+    #put data into pool
+    global pool
+    pool = Pool(data=X, label=y)
+    
+    #train tesr split - 30% test
+    test_size = 0.3
+    data= train_test_split(X, y, test_size=test_size, random_state=0)
+
+    #The order of this matters#
+    global  X_train, X_validation, y_train, y_validation
+    X_train, X_validation, y_train, y_validation= data
+    
+    global train_pool
+    train_pool = Pool(
+        data = X_train,
+        label = y_train,
+    )
+    
+    global validation_pool
+    validation_pool = Pool(
+        data = X_validation,
+        label = y_validation,
+    )
+```
+
+
+```
+def elnet_predict_and_plot(model, X_validation, y_validation, y):
+    
+    ### Predictions ###
+    a = model.predict(X_validation)
+    a_df = pd.DataFrame(a)
+    
+    ### Plotting ###
+    # Plot the predictions
+    fig, ax = plt.subplots()
+    ax.scatter(y_validation, a_df, c='r')
+
+    ax.plot([y.min(), y.max()], [y.min(), y.max()], 
+            'k-', 
+            linewidth=1, 
+            markersize=120
+    )
+    
+    #Plot axis titles
+    ax.set_xlabel('Actual {}'.format(str(ylabel)))
+    ax.set_ylabel('Predicted {}'.format(str(ylabel)))
+
+    #Title of the plot
+    plot_title = input("Plot Title:") 
+    ax.set_title(plot_title
+                 ,fontsize=15
+    )
+   
+    #cordinates for the R2 value box
+    xmin, xmax, ymin, ymax = plt.axis()
+    yrange = ymax-ymin
+    xrange = xmax-xmin
+
+            
+    #Plotting the R2 score and MSE
+    ax.annotate("R2: {}".format(str(r2_score(y_validation, a_df).round(2)))+'\nMSE: {}'.format(str(mean_squared_error(y_validation, a_df).round(2))),
+                xy=((xmin+(0.1*(xrange))),(ymax-(0.15*(yrange)))), 
+                fontsize=12,
+                bbox={'facecolor': 'white', 'alpha': 1, 'pad': 10}
+    )
+    
+    #Save the plot
+    fig_name = input('Figure name')
+    plt.savefig("%s.pdf" % fig_name, dpi=900, bbox_inches='tight')
+```
+
+B. Pipeline
+```
+def elnet_pipeline (df):
+    elnet_data_setup(df)
+    
+    model = ElasticNet(alpha=1.0, l1_ratio=0.5)
+    model.fit(X_train, y_train)
+    
+    elnet_predict_and_plot(model, X_validation, y_validation, y)
+```
+
+C. Cycler
+```
+def elnet_cycler_pred_plotter (model, X_validation, y_validation, y):
+        
+    ### Predictions ###
+    a = model.predict(X_validation)
+    a_df = pd.DataFrame(a)
+    
+    ### Plotting ###
+    # Plot the predictions
+    fig, ax = plt.subplots()
+    ax.scatter(y_validation, a_df, c='r')
+
+    ax.plot([y.min(), y.max()], [y.min(), y.max()], 
+            'k-', 
+            linewidth=1, 
+            markersize=120
+    )
+    
+    #Plot axis titles
+    ax.set_xlabel('Actual {}'.format(str(ylabel)))
+    ax.set_ylabel('Predicted {}'.format(str(ylabel)))
+
+    #Title of the plot
+    ax.set_title(ylabel,
+                 fontsize=15
+    )
+   
+    #cordinates for the R2 value box
+    xmin, xmax, ymin, ymax = plt.axis()
+    yrange = ymax-ymin
+    xrange = xmax-xmin
+
+            
+    #Plotting the R2 score and MSE
+    ax.annotate("R2: {}".format(str(r2_score(y_validation, a_df).round(2)))+'\nMSE: {}'.format(str(mean_squared_error(y_validation, a_df).round(2))),
+                xy=((xmin+(0.1*(xrange))),(ymax-(0.15*(yrange)))), 
+                fontsize=12,
+                bbox={'facecolor': 'white', 'alpha': 1, 'pad': 10}
+    )
+```
+```
+def elnet_cycler (df):
+    
+    avoid_list = ['ID', 'IRRAD', 'SEX', 'DAYS_SINCE_IRRAD', 'MONTHS_SINCE_IRRAD', 'MONTHS AT IRRAD']
+    
+    for (columnName, columnData) in df.iteritems():
+        if columnName in    avoid_list:
+            continue
+        else:     
+            ### Data Setup ###
+
+            (train_df, test_df)= df, df 
+
+            #data labeling
+            global ylabel
+            ylabel = columnName
+            y = df[ylabel]
+            X = df.drop(['ID',ylabel],axis=1)
+
+
+            #put data into pool
+            global pool
+            pool = Pool(data=X, label=y)
+
+            #train tesr split
+            #test_size = float(input('Test Size'))
+            global data
+            test_size = 0.3
+            data= train_test_split(X, y, test_size=test_size, random_state=0)
+
+            #The order of this matters#
+            global  X_train, X_validation, y_train, y_validation
+            X_train, X_validation, y_train, y_validation= data
+
+            global train_pool
+            train_pool = Pool(
+                data = X_train,
+                label = y_train
+            )
+
+            global validation_pool
+            validation_pool = Pool(
+                data = X_validation,
+                label = y_validation
+            )
+
+            global model
+            model = ElasticNet(alpha=1.0, l1_ratio=0.5)
+            model.fit(X_train, y_train)
+
+            elnet_cycler_pred_plotter (model, X_validation, y_validation, y)
+```
 
 2. XGBoost
+
 `XGBoost` is a prevalent gradient boosting ML model similar to `CatBoost` but without the capability of endogenously processing categorical features. Thus, XGBoost was able to be pipelined extremely similar to the `CatBoost` pipelines (both regression and classification) cycler. The code for the different functions are delineated below and can be modified to allow for more user input/customization. 
 
 A. Foundational functions
