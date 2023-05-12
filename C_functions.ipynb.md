@@ -921,17 +921,201 @@ def classification_cycler (df):
 ```
 
 ### Lymphocyte Predictor 2000
+In the previous functions, all predictions have been on data that post hoc, which is great for proof of concept and analysis, but for clinical relevance, ad hoc and de novo predictions need to be made. Therefore, the 'lymph_predictor_2000' allows for a user to input new measurements to get out a new lymphocyte prediction.
 
+The methodology is to train a model based on the entirety of the known data. Then, based on the newly inputed data, the model makes a prediction as to what the lymphocyte count for that "patient" is.
+
+The section below allows the user to specify which features they want (or have) de novo data for, which will also be the features within the dataset the model will be trained on. Note, it is important to have the feature you want to predict to have an initial input of 0 ex; `'LYMPHOCYTES_(%)':[0]`. It is important to use feature names that are the same as those in the training dataset.
+```
+    data = {
+        'SEX': [input('Sex (M/F)')],
+        'DOSE_(Gy)': [input('Radiation dose (Gy)')],
+        'DAYS_SINCE_IRRAD': [input('Days since exposure')],
+        'MONTHS AT IRRAD': [input('Age at exposure (mo)')],
+        'AGE': [input('Age (yr)')],
+        'NEUT_(%)':[input('Neutrophils (%)')],
+        'MONO_(%)':[input('Monocytes (%)')],
+        'EOS_(%)': [input('Eosinophils (%)')],
+        'LYMPHOCYTES_(%)':[0]
+    }
+```
+Before using the `lymph_predictor_2000` the user will also want to specify the `ylabel` as the feature to predict, the `cat_cols` as the number of categorical features in the data, and the parameters for the model. 
+
+In all, here is the `lymph_predictor_2000` 🚀 
+```
+def lymph_predictor_2000 (df):
+    
+    data = {
+        'SEX': [input('Sex (M/F)')],
+        'DOSE_(Gy)': [input('Radiation dose (Gy)')],
+        'DAYS_SINCE_IRRAD': [input('Days since exposure')],
+        'MONTHS AT IRRAD': [input('Age at exposure (mo)')],
+        'AGE': [input('Age (yr)')],
+        'NEUT_(%)':[input('Neutrophils (%)')],
+        'MONO_(%)':[input('Monocytes (%)')],
+        'EOS_(%)': [input('Eosinophils (%)')],
+        'LYMPHOCYTES_(%)':[0]
+    }
+
+    input_df = pd.DataFrame(data
+                     )
+    #make the training data
+    ref_columns = input_df.columns
+    df = df[ref_columns]
+
+    ### Data Setup ###
+    #data labeling
+    ylabel = 'LYMPHOCYTES_(%)' 
+
+    input_y = input_df[ylabel]
+   
+    y = df[ylabel]
+
+    X = df
+    X = X.drop([ylabel],axis=1)
+
+    
+    
+    X = X.append(input_df)
+    #declare categorical features
+    cat_cols = 1
+    cat_features= list(range(0,X[X.columns[:cat_cols]].shape[1]))
+
+    
+    ### Model Formation ###
+    iterations = 1000
+    learning_rate = 0.5
+    early_stopping_rounds = 2
+
+
+    model = CatBoostRegressor(iterations=iterations, 
+                              learning_rate=learning_rate,
+                               early_stopping_rounds= early_stopping_rounds
+                             )
+    model.fit(X.iloc[:-1],y,
+              cat_features=cat_features,
+              verbose=False
+         )
+
+    
+    
+    ### Predictions ###
+    
+    a = model.predict([X.iloc[-1]])
+
+    print('\nPredicted Lymphocyte Counts: {}'.format(a.round(2)))
 
 ```
+An example input/output:
 
+```
+Sex (M/F) M
+Radiation dose (Gy) 
+Days since exposure 
+Age at exposure (mo) 
+Age (yr) 5.5
+Neutrophils (%) 42.7
+Monocytes (%) 7.1
+Eosinophils (%) 0.3
 
+Predicted Lymphocyte Counts: [49.86]
 ```
 
 ### Dose Predictor 2000
+The `dose_predictor_2000` utilizes the same principles as the `lymph_predictor_2000` but includes more blood biomarker inputs and makes the target feature "DOSE_(Gy)". 
+
+Here's the code:
+```
+def dose_predictor_2000 (df):
+        
+        data = {
+        'SEX': [input('Sex (M/F)')],
+        'DAYS_SINCE_IRRAD': [input('Days since exposure')],
+        'MONTHS AT IRRAD': [input('Age at exposure (mo)')],
+        'AGE': [input('Age (yr)')],
+        'WBC_(K/uL)':[input('WBC (K/uL)')],
+        'RBC_(M/uL)':[input('RBC (K/uL)')],
+        'NEUT_(%)':[input('Neutrophils (%)')],
+        'LYMPHOCYTES_(%)':[input('Lymphocytes (%)')],
+        'MONO_(%)':[input('Monocytes (%)')],
+        'EOS_(%)': [input('Eosinophils (%)')],
+        'PLATLET_COUNT_(K/uL)':[input('Platelets (K/uL)')],
+        'DOSE_(Gy)': [0],
+    }
+
+    input_df = pd.DataFrame(data
+                     )
+
+    #make the training data
+    ref_columns = input_df.columns
+    df = df[ref_columns]
+
+
+
+    ### Data Setup ###
+    #data labeling
+    ylabel = 'DOSE_(Gy)' 
+
+    global  input_y, y, X
+    input_y = input_df[ylabel]
+   
+
+    y = df[ylabel]
+    y = y.fillna(0)
+
+    X = df
+    X = X.drop([ylabel],axis=1)
+    #X = X['DOSE_(Gy)'].fillna(0)
+
+    
+    
+    X = X.append(input_df)
+    #declare catagorical features
+    cat_cols = 1
+    cat_features= list(range(0,X[X.columns[:cat_cols]].shape[1]))
+
+    
+    ### Model Formation ###
+    iterations = 1000
+    learning_rate = 0.5
+    early_stopping_rounds = 2
+
+
+    model = CatBoostRegressor(iterations=iterations, 
+                              learning_rate=learning_rate,
+                               early_stopping_rounds= early_stopping_rounds
+                             )
+    model.fit(X.iloc[:-1],y,
+              cat_features=cat_features,
+              verbose=False
+         )
+
+    
+    
+    ### Predictions ###
+    
+    a = model.predict([X.iloc[-1]])
+
+    print('\nPredicted Dose (Gy): {}'.format(a.round(2)))
+
 ```
 
+And an example of input/output:
 
+```
+Sex (M/F) M
+Days since exposure 2013
+Age at exposure (mo) 59
+Age (yr) 10.5
+WBC (K/uL) 7.6
+RBC (K/uL) 4.7
+Neutrophils (%) 63.9
+Lymphocytes (%) 29.4
+Monocytes (%) 6.2
+Eosinophils (%) 0.4
+Platelets (K/uL) 335
+
+Predicted Dose (Gy): [6.49]
 ```
 
 ## Findings
