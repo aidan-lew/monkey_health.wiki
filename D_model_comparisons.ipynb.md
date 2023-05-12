@@ -5,7 +5,7 @@
 ## Methods 
 1. ElasticNet
 
-`ElasticNet` 
+`ElasticNet` is a `scikit-learn` linear regressor that has been used for biomarker prediction in previous studies. What makes `ElasticNet` unique is that the model "regularizes" by including penalties (L1, L2) into the training loss function.   
 
 A. Foundational Functions
 ```
