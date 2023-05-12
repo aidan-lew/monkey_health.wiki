@@ -31,7 +31,9 @@
 
 
 ## Findings
-Using the pipelined CatBoost functions, 
-regression v classification
-pipeline good
-lymphocyte and dose predictor 2000
+- The pipelined CatBoost functions gave reproducible, accurate results for the regression predictions and somewhat accurate classification of health outcomes in the monkeys. 
+- The regression models gave more accurate predictions than the classification models, though I suspect it is due to the limited data the classification models are trained on. 
+- The optimized models gave variable predictions and often did not perform as well as the minimally tuned (iterations and learning rate) models. 
+- lymphocyte_predictor_2000 and dose_predictor_2000 work well with the data and are awaiting trial with new data
+
+In all, it was shown that these models are scalable to the point that they can make de novo predictions which is clinically relevant for progressing personalized medicine. 
