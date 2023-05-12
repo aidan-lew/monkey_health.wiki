@@ -5,7 +5,9 @@
 ## Methods 
 1. ElasticNet
 
-`ElasticNet` is a `scikit-learn` linear regressor that has been used for biomarker prediction in previous studies. What makes `ElasticNet` unique is that the model "regularizes" by including penalties (L1, L2) into the training loss function.   
+`ElasticNet` is a `scikit-learn` linear regressor that has been used for biomarker prediction in previous studies. What makes `ElasticNet` unique is that the model "regularizes" by including penalties (L1, L2) into the training loss function. Essentially, this regularization makes the model more effective at training. Despite the differences between `ElasticNet` and `CatBoost`, the pipeline for `ElasticNet` can be made very similar. However, a major drawback to `ElasticNet` is that it cannot process categorical features or `None` type data (like NaN). 
+
+Below are the functions for the `ElasticNet` pipeline and cycler,
 
 A. Foundational Functions
 ```
@@ -44,8 +46,6 @@ def elnet_data_setup (df):
         label = y_validation,
     )
 ```
-
-
 ```
 def elnet_predict_and_plot(model, X_validation, y_validation, y):
     
