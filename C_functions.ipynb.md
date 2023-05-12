@@ -5,14 +5,122 @@
 ***To develop preliminary ML tools for personalized, scalable medical predictions***
 
 ## Methods
-### Data Setup Function
+The purpose of these functions is to 
+
+### Regression Pipeline
+For the regression pipeline, the workflow follows the following steps
+1. Data setup
 ```
-def predict_and_plot(model, X_validation, y_validation, y):
+ ### Data Setup ###
     
+    (train_df, test_df)= df, df 
+    
+    #data labeling
+    ylabel = input('Target Feature Column:')  
+    y = df[ylabel]
+    X = df.drop(['ID',ylabel],axis=1)
+    
+    #declare catagorical features
+    cat_cols = int(input('How many catagorical columns:'))
+    cat_features= list(range(0,X[X.columns[:cat_cols]].shape[1]))
+    
+    #put data into pool
+    pool = Pool(data=X, label=y, cat_features=cat_features)
+    
+    #train tesr split - 30% test
+    test_size = float(input('Test Size'))
+    data= train_test_split(X, y, test_size=test_size, random_state=0)
+
+    #The order of this matters#
+    X_train, X_validation, y_train, y_validation= data
+
+    train_pool = Pool(
+        data = X_train,
+        label = y_train,
+        cat_features = cat_features
+    )
+    
+
+    validation_pool = Pool(
+        data = X_validation,
+        label = y_validation,
+        cat_features = cat_features
+    )
+
+```
+The data needs to be loaded with all categorical features to the far left side of the dataframe so that they can be easily declared to CatBoost. 
+
+In its current form, the function will ask the user to declare what feature the model will predict, how many categorical features are in the dataset, and how large of a test sample the user wants. While the `input()` functions can be altered to reduce the amount of user interaction, the user interface allows for rapid testing and customizability. An example inquiry and response for the inout is below:
+```
+Target Feature Column: LYMPHOCYTES_(%)
+How many categorical columns: 2
+Test Size 0.3
+``` 
+
+2. Modeling and predicting
+3. Plotting and evaluating 
+
+
+In its entirety, the function is as follows:
+```
+### pipeline for regression - data to plotting
+
+def regression_pipeline (df):
+    ### Data Setup ###
+    
+    (train_df, test_df)= df, df 
+    
+    #data labeling
+    ylabel = input('Target Feature Column:')  
+    y = df[ylabel]
+    X = df.drop(['ID',ylabel],axis=1)
+    
+    #declare catagorical features
+    cat_cols = int(input('How many catagorical columns:'))
+    cat_features= list(range(0,X[X.columns[:cat_cols]].shape[1]))
+    
+    #put data into pool
+    pool = Pool(data=X, label=y, cat_features=cat_features)
+    
+    #train tesr split - 30% test
+    test_size = float(input('Test Size'))
+    data= train_test_split(X, y, test_size=test_size, random_state=0)
+
+    #The order of this matters#
+    X_train, X_validation, y_train, y_validation= data
+
+    train_pool = Pool(
+        data = X_train,
+        label = y_train,
+        cat_features = cat_features
+    )
+    
+
+    validation_pool = Pool(
+        data = X_validation,
+        label = y_validation,
+        cat_features = cat_features
+    )
+    
+    ### Model Formation ###
+    iterations = float(input('Iterations:'))
+    learning_rate = float(input('Learning Rate:'))
+    early_stopping_rounds = float(input('Stopping Rounds:'))
+    
+    model = CatBoostRegressor(iterations=iterations, 
+                              learning_rate=learning_rate,
+                               early_stopping_rounds= early_stopping_rounds
+                             )
+    model.fit(X_train, y_train,
+              cat_features=cat_features,
+              verbose=False
+         )
+
     ### Predictions ###
     a = model.predict(X_validation)
     a_df = pd.DataFrame(a)
-    
+
+   
     ### Plotting ###
     # Plot the predictions
     fig, ax = plt.subplots()
@@ -30,8 +138,8 @@ def predict_and_plot(model, X_validation, y_validation, y):
 
     #Title of the plot
     plot_title = input("Plot Title:")
-    show_iters = model.get_param('iterations')  
-    ax.set_title(plot_title + "\nIterations: {}".format(str(show_iters))
+    #show_iters = model.get_param('iterations')  
+    ax.set_title(plot_title #+ "\nIterations: {}".format(str(show_iters))
                  ,fontsize=15
     )
    
@@ -47,12 +155,11 @@ def predict_and_plot(model, X_validation, y_validation, y):
                 fontsize=12,
                 bbox={'facecolor': 'white', 'alpha': 1, 'pad': 10}
     )
-
     
     #Save the plot
     fig_name = input('Figure name')
-    plt.savefig("%s.pdf" % fig_name, bbox_inches='tight')
-    
+    plt.savefig("catboost_%s.pdf" % fig_name, dpi=900, bbox_inches='tight')
+
     ### Feature Importance ###
 
     feat = model.get_feature_importance(data=pool,
@@ -61,30 +168,7 @@ def predict_and_plot(model, X_validation, y_validation, y):
     )
     
     print(feat)
-
-```
-
-### Model Function
-```
-
-
-```
-
-### Plotting Function
-```
-
-
-```
-
-### Model, Predict, and Plot Function 
-```
-
-
-```
-
-### Regression Pipeline
-```
-
+    
 
 ```
 
