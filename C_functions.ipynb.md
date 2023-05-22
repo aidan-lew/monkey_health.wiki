@@ -278,7 +278,7 @@ The full regression cycler is below:
 
 ```
 ### Regression cycler function 
-## could be split into seperate functions andd then combine
+## could be split into separate functions and then combine
 
 def cycle_feature_regression_predictions (df):
     
@@ -304,7 +304,7 @@ def cycle_feature_regression_predictions (df):
             #put data into pool
             pool = Pool(data=X, label=y, cat_features=cat_features)
 
-            #train tesr split
+            #train test split
             #test_size = float(input('Test Size'))
             test_size = 0.3
             data= train_test_split(X, y, test_size=test_size, random_state=0)
